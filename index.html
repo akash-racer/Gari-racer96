@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>গাড়ি রেস</title>
+<meta name="claude:search" content="A simple car dodging game in Bengali. The player steers a car between three lanes with buttons, taps or arrow keys to avoid traffic and collect points.">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;--bg:#e9f2e4;--ink:#17261c;--btn:#ffc21a;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#122018;--ink:#eef6ea}}
+:root[data-theme=dark]{--bg:#122018;--ink:#eef6ea}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:'Hind Siliguri',sans-serif;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px}
+.top{font-size:1.2rem;font-weight:700}
+.wrap{flex:1;min-height:0;display:flex;justify-content:center;width:100%}
+canvas{max-width:100%;max-height:100%;aspect-ratio:3/5;border-radius:12px;touch-action:none}
+.ctl{display:flex;gap:8px;width:100%;max-width:360px}
+button{flex:1;font:700 1.3rem 'Hind Siliguri',sans-serif;padding:12px;border:0;border-radius:12px;background:var(--btn);color:#17261c}
+</style>
+</head>
+<body>
+<div class="top" id="s" aria-live="polite">লেভেল: ১ | স্কোর: ০</div>
+<div class="wrap"><canvas id="c" width="300" height="500"></canvas></div>
+<div class="ctl"><button id="l">বামে</button><button id="g">শুরু</button><button id="r">ডানে</button></div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),s=document.getElementById('s');
+const bn=n=>n.toLocaleString('bn-BD');
+let lane=1,cars=[],score=0,on=false,over=false,t=0,off=0;
+function car(l,y,col){const p=25+l*100;x.fillStyle='#111';for(const[a,b]of[[-4,8],[44,8],[-4,56],[44,56]])x.fillRect(p+a,y+b,10,18);x.fillStyle=col;x.beginPath();x.roundRect(p,y,50,82,14);x.fill();x.fillStyle='#bfe3ff';x.fillRect(p+8,y+18,34,16);x.fillRect(p+8,y+58,34,10)}
+function draw(){x.fillStyle='#4a4f55';x.fillRect(0,0,300,500);x.fillStyle='#fff';for(const p of[98,198])for(let y=off-60;y<500;y+=60)x.fillRect(p,y,4,30);for(const e of cars)car(e.l,e.y,'#2f7de1');car(lane,400,'#e8432e');if(!on){x.fillStyle='#000a';x.fillRect(0,190,300,100);x.fillStyle='#fff';x.textAlign='center';x.font='700 24px Hind Siliguri,sans-serif';x.fillText(over?'ধাক্কা লেগেছে!':'নীল গাড়ি থেকে বাঁচুন',150,235);x.font='500 18px Hind Siliguri,sans-serif';x.fillText('“শুরু” চাপুন',150,267)}}
+let last=0;
+function loop(now){const d=Math.min((now-last)/16.7,3);last=now;if(on){const v=3+level()*1.2;off=(off+v*d)%60;t+=v*d;if(t>210){t=0;cars.push({l:Math.random()*3|0,y:-90})}for(const e of cars){e.y+=v*d;if(e.l===lane&&e.y+82>400&&e.y<482){on=false;over=true}}cars=cars.filter(e=>{if(e.y>500){score++;show();return false}return true})}draw();requestAnimationFrame(loop)}
+const move=d=>{if(on)lane=Math.max(0,Math.min(2,lane+d))};
+function start(){if(on)return;cars=[];score=0;t=200;lane=1;on=true;show()}
+function level(){return 1+Math.floor(score/10)}
+function show(){s.textContent='লেভেল: '+bn(level())+' | স্কোর: '+bn(score)}
+l.onclick=()=>move(-1);r.onclick=()=>move(1);g.onclick=start;
+c.onpointerdown=e=>{const b=c.getBoundingClientRect();move(e.clientX<b.left+b.width/2?-1:1)};
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)});
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
